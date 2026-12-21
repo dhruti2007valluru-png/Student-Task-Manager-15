@@ -1,41 +1,39 @@
 import { Link } from 'react-router-dom';
 import StatCard from '../components/StatCard';
 import TaskList from '../components/TaskList';
-import { getTasks } from '../services/taskStorage';
+import { useTasks } from '../context/TaskContext';
 
 function Dashboard() {
-  const tasks = getTasks();
+  const { tasks } = useTasks();
 
-  // TODO: Compute total, pending, and completed counts dynamically from stored tasks
-  const totalTasksCount = 12;
-  const pendingTasksCount = 8;
-  const completedTasksCount = 4;
+  const totalTasksCount = tasks.length;
+  const completedTasksCount = tasks.filter((task) => task.status === 'completed').length;
+  const pendingTasksCount = totalTasksCount - completedTasksCount;
 
-  // Show a basic slice of tasks on the dashboard
   const recentTasks = tasks.slice(0, 5);
 
   return (
     <div className="page-container">
       <h1>Dashboard</h1>
       <p className="page-subtitle">
-        Early-stage overview of your student tasks and deadlines.
+        Live overview of your student tasks, progress, and upcoming deadlines.
       </p>
 
       <div className="stats-grid">
         <StatCard
           label="Total Tasks"
           value={totalTasksCount}
-          helperText="TODO: Calculate dynamically"
+          helperText="All saved tasks"
         />
         <StatCard
           label="Pending Tasks"
           value={pendingTasksCount}
-          helperText="TODO: Calculate dynamically"
+          helperText="Still to be completed"
         />
         <StatCard
           label="Completed Tasks"
           value={completedTasksCount}
-          helperText="TODO: Calculate dynamically"
+          helperText="Finished tasks"
         />
       </div>
 
@@ -45,7 +43,7 @@ function Dashboard() {
           <Link to="/tasks" className="btn-basic">
             View All Tasks
           </Link>
-          <Link to="/add-task" className="btn-basic">
+          <Link to="/add-task" className="btn-primary">
             Add New Task
           </Link>
           <Link to="/completed" className="btn-basic">
@@ -54,7 +52,13 @@ function Dashboard() {
         </div>
       </div>
 
-      <TaskList tasks={recentTasks} title="Recent Tasks (Sample Preview)" />
+      <TaskList
+        tasks={recentTasks}
+        title="Recent Tasks"
+        emptyMessage="You have no tasks yet. Create your first task to get started!"
+        emptyActionLabel="Create Task"
+        emptyActionTo="/add-task"
+      />
     </div>
   );
 }

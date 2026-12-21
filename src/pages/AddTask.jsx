@@ -6,7 +6,7 @@ function AddTask() {
     <div className="page-container">
       <h1>Add Task</h1>
       <p className="page-subtitle">
-        Fill out the form below to create a new task. (Persistence TODO)
+        Fill out the form below to create a new task.
       </p>
 
       <TaskForm submitLabel="Create Task" />

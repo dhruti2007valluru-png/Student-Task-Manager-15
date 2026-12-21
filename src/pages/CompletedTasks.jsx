@@ -1,11 +1,8 @@
 import TaskList from '../components/TaskList';
-import { getTasks } from '../services/taskStorage';
+import { useTasks } from '../context/TaskContext';
 
 function CompletedTasks() {
-  const tasks = getTasks();
-
-  // TODO: Read completed tasks dynamically from LocalStorage-backed state
-  // TODO: Render a dedicated empty state when no completed tasks exist
+  const { tasks } = useTasks();
   const completedTasks = tasks.filter((task) => task.status === 'completed');
 
   return (
@@ -13,7 +10,12 @@ function CompletedTasks() {
       <h1>Completed Tasks</h1>
       <p className="page-subtitle">Tasks currently marked as completed.</p>
 
-      <TaskList tasks={completedTasks} />
+      <TaskList
+        tasks={completedTasks}
+        emptyMessage="No completed tasks yet. Mark a task as completed to see it here."
+        emptyActionLabel="View All Tasks"
+        emptyActionTo="/tasks"
+      />
     </div>
   );
 }

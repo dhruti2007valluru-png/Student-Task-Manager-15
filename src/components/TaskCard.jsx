@@ -1,17 +1,20 @@
 import { Link } from 'react-router-dom';
 import { Calendar, CheckCircle2, Clock, Tag, Trash2 } from 'lucide-react';
+import { useTasks } from '../context/TaskContext';
 
 function TaskCard({ task }) {
+  const { toggleTask, removeTask } = useTasks();
   const isCompleted = task.status === 'completed';
 
   const handleToggleStatus = () => {
-    // TODO: Implement task completion status update and persist to LocalStorage
-    alert(`TODO: Mark "${task.title}" as ${isCompleted ? 'pending' : 'completed'}.`);
+    toggleTask(task.id);
   };
 
   const handleDelete = () => {
-    // TODO: Implement task deletion with confirmation and LocalStorage update
-    alert(`TODO: Delete task "${task.title}" (${task.id}).`);
+    const confirmed = window.confirm(`Are you sure you want to delete "${task.title}"?`);
+    if (confirmed) {
+      removeTask(task.id);
+    }
   };
 
   return (

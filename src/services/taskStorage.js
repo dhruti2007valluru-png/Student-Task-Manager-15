@@ -3,27 +3,39 @@ import { sampleTasks } from '../data/sampleTasks';
 const STORAGE_KEY = 'student_task_manager_tasks';
 
 /**
- * Retrieve all tasks.
- * TODO: Implement LocalStorage persistence:
- * 1. Read JSON string from localStorage.getItem(STORAGE_KEY).
- * 2. Parse and return stored tasks if present.
- * 3. Seed LocalStorage with sampleTasks on first load if empty.
+ * Retrieve all tasks from LocalStorage.
+ * Seeds LocalStorage with sampleTasks on first load or if stored data is invalid.
  */
 export function getTasks() {
-  return sampleTasks;
+  const stored = localStorage.getItem(STORAGE_KEY);
+
+  if (!stored) {
+    saveTasks(sampleTasks);
+    return [...sampleTasks];
+  }
+
+  try {
+    const parsed = JSON.parse(stored);
+    if (Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch (error) {
+    console.error('Failed to parse tasks from localStorage:', error);
+  }
+
+  saveTasks(sampleTasks);
+  return [...sampleTasks];
 }
 
 /**
  * Persist the full task list to LocalStorage.
- * TODO: Save the serialized tasks array to localStorage under STORAGE_KEY.
  */
 export function saveTasks(tasks) {
-  console.warn('TODO: saveTasks is not implemented yet.', { STORAGE_KEY, count: tasks?.length });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
 /**
- * Find a single task by ID.
- * TODO: Read from persisted tasks once LocalStorage integration is complete.
+ * Find a single task by ID from persisted tasks.
  */
 export function getTaskById(taskId) {
   const tasks = getTasks();
@@ -32,36 +44,70 @@ export function getTaskById(taskId) {
 
 /**
  * Create a new task and persist it.
- * TODO: Generate a unique ID, set default status ('pending'), append to tasks, and call saveTasks().
  */
 export function createTask(taskInput) {
-  console.warn('TODO: createTask is not implemented yet.', taskInput);
-  return null;
+  const tasks = getTasks();
+  const newTask = {
+    id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title: taskInput.title.trim(),
+    description: taskInput.description?.trim() || '',
+    category: taskInput.category || 'Assignment',
+    dueDate: taskInput.dueDate,
+    status: 'pending',
+    notes: taskInput.notes?.trim() || '',
+  };
+
+  saveTasks([...tasks, newTask]);
+  return newTask;
 }
 
 /**
  * Update an existing task by ID.
- * TODO: Find task by ID, merge updated fields, save updated list, and return the updated task.
  */
 export function updateTask(taskId, updates) {
-  console.warn('TODO: updateTask is not implemented yet.', { taskId, updates });
-  return null;
+  const tasks = getTasks();
+  let updatedTask = null;
+
+  const updatedTasks = tasks.map((task) => {
+    if (task.id !== taskId) return task;
+    updatedTask = {
+      ...task,
+      ...updates,
+      id: task.id,
+      title: updates.title !== undefined ? updates.title.trim() : task.title,
+      description:
+        updates.description !== undefined ? updates.description.trim() : task.description,
+      notes: updates.notes !== undefined ? updates.notes.trim() : task.notes,
+    };
+    return updatedTask;
+  });
+
+  if (!updatedTask) return null;
+
+  saveTasks(updatedTasks);
+  return updatedTask;
 }
 
 /**
  * Delete a task by ID.
- * TODO: Filter out the task with taskId and call saveTasks().
  */
 export function deleteTask(taskId) {
-  console.warn('TODO: deleteTask is not implemented yet.', taskId);
-  return false;
+  const tasks = getTasks();
+  const updatedTasks = tasks.filter((task) => task.id !== taskId);
+
+  if (updatedTasks.length === tasks.length) return false;
+
+  saveTasks(updatedTasks);
+  return true;
 }
 
 /**
  * Toggle task status between 'pending' and 'completed'.
- * TODO: Flip status for the matching taskId and persist the change.
  */
 export function toggleTaskStatus(taskId) {
-  console.warn('TODO: toggleTaskStatus is not implemented yet.', taskId);
-  return null;
+  const task = getTaskById(taskId);
+  if (!task) return null;
+
+  const nextStatus = task.status === 'completed' ? 'pending' : 'completed';
+  return updateTask(taskId, { status: nextStatus });
 }

@@ -1,32 +1,41 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Calendar, Edit, Tag, Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Calendar, CheckCircle2, Clock, Edit, Tag, Trash2 } from 'lucide-react';
 import TaskForm from '../components/TaskForm';
-import { getTaskById } from '../services/taskStorage';
+import { useTasks } from '../context/TaskContext';
 
 function TaskDetails() {
   const { id } = useParams();
-  const task = getTaskById(id);
+  const navigate = useNavigate();
+  const { tasks, toggleTask, removeTask } = useTasks();
   const [isEditing, setIsEditing] = useState(false);
+
+  const task = tasks.find((item) => item.id === id) || null;
 
   if (!task) {
     return (
       <div className="page-container">
         <h1>Task Not Found</h1>
-        <p>No task found with ID: {id}</p>
-        <Link to="/tasks">Return to All Tasks</Link>
+        <p className="page-subtitle">No task found with ID: {id}</p>
+        <Link to="/tasks" className="btn-primary">
+          Return to All Tasks
+        </Link>
       </div>
     );
   }
 
+  const isCompleted = task.status === 'completed';
+
   const handleToggleStatus = () => {
-    // TODO: Implement completion status toggle and save to LocalStorage
-    alert(`TODO: Toggle status for "${task.title}".`);
+    toggleTask(task.id);
   };
 
   const handleDelete = () => {
-    // TODO: Implement task deletion and navigate back to /tasks
-    alert(`TODO: Delete task "${task.title}".`);
+    const confirmed = window.confirm(`Are you sure you want to delete "${task.title}"?`);
+    if (confirmed) {
+      removeTask(task.id);
+      navigate('/tasks');
+    }
   };
 
   return (
@@ -35,12 +44,15 @@ function TaskDetails() {
         <Link to="/tasks">&larr; Back to All Tasks</Link>
       </div>
 
-      <h1>{task.title}</h1>
+      <div className="details-header">
+        <h1>{task.title}</h1>
+        <span className={`status-badge ${isCompleted ? 'status-completed' : 'status-pending'}`}>
+          {isCompleted ? <CheckCircle2 size={14} /> : <Clock size={14} />}
+          {task.status}
+        </span>
+      </div>
 
       <div className="details-box">
-        <p>
-          <strong>Status:</strong> {task.status}
-        </p>
         <p>
           <strong>
             <Tag size={14} /> Category:
@@ -56,7 +68,7 @@ function TaskDetails() {
         <p>
           <strong>Description:</strong>
           <br />
-          {task.description}
+          {task.description || 'No description provided.'}
         </p>
         <p>
           <strong>Notes:</strong>
@@ -66,7 +78,7 @@ function TaskDetails() {
 
         <div className="task-actions">
           <button type="button" onClick={handleToggleStatus} className="btn-basic">
-            {task.status === 'completed' ? 'Mark as Pending' : 'Mark as Completed'}
+            {isCompleted ? 'Mark as Pending' : 'Mark as Completed'}
           </button>
           <button
             type="button"
@@ -83,8 +95,12 @@ function TaskDetails() {
 
       {isEditing && (
         <div className="edit-section">
-          <h2>Edit Task (TODO: Wire Save Handler)</h2>
-          <TaskForm initialValues={task} submitLabel="Update Task" />
+          <h2>Edit Task</h2>
+          <TaskForm
+            initialValues={task}
+            submitLabel="Update Task"
+            onSave={() => setIsEditing(false)}
+          />
         </div>
       )}
     </div>
