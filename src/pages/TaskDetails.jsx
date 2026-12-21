@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Calendar, CheckCircle2, Clock, Edit, Flag, Tag, Trash2 } from 'lucide-react';
+import {
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Edit3,
+  Flag,
+  Tag,
+  Trash2,
+} from 'lucide-react';
 import TaskForm from '../components/TaskForm';
 import { useTasks } from '../context/TaskContext';
 
@@ -42,55 +50,64 @@ function TaskDetails() {
   return (
     <div className="page-container">
       <div className="back-link-row">
-        <Link to="/tasks">&larr; Back to All Tasks</Link>
+        <Link to="/tasks" className="section-link">
+          &larr; Back to All Tasks
+        </Link>
       </div>
 
-      <div className="details-header">
-        <h1>{task.title}</h1>
-        <div className="task-badges">
-          <span className={`priority-badge priority-${priority.toLowerCase()}`}>
-            <Flag size={12} />
-            {priority}
+      <section className="details-hero">
+        <div className="details-hero-top">
+          <span className="card-icon-circle" aria-hidden="true">
+            <Tag size={17} />
           </span>
-          <span className={`status-badge ${isCompleted ? 'status-completed' : 'status-pending'}`}>
-            {isCompleted ? <CheckCircle2 size={14} /> : <Clock size={14} />}
-            {task.status}
+          <button
+            type="button"
+            onClick={() => setIsEditing((prev) => !prev)}
+            className="card-icon-btn"
+            aria-label={isEditing ? 'Cancel edit' : 'Edit task'}
+          >
+            <Edit3 size={15} />
+          </button>
+        </div>
+
+        <h1>{task.title}</h1>
+
+        <div className="details-hero-meta">
+          <span className={`status-pill ${isCompleted ? 'status-completed' : 'status-pending'}`}>
+            {isCompleted ? <CheckCircle2 size={13} /> : <Clock size={13} />}
+            {isCompleted ? 'Completed' : 'Ongoing'}
+          </span>
+          <span className="meta-pill">{task.category}</span>
+        </div>
+      </section>
+
+      <div className="details-info-grid">
+        <div className="info-tile">
+          <span className="info-tile-label">Deadline</span>
+          <Calendar size={22} className="info-tile-icon" />
+          <span className="info-tile-value">{task.dueDate}</span>
+        </div>
+        <div className="info-tile">
+          <span className="info-tile-label">Priority</span>
+          <Flag size={22} className="info-tile-icon" />
+          <span className={`priority-badge priority-${priority.toLowerCase()}`}>
+            {priority}
           </span>
         </div>
       </div>
 
       <div className="details-box">
-        <p>
-          <strong>
-            <Tag size={14} /> Category:
-          </strong>{' '}
-          {task.category}
-        </p>
-        <p>
-          <strong>
-            <Flag size={14} /> Priority:
-          </strong>{' '}
-          {priority}
-        </p>
-        <p>
-          <strong>
-            <Calendar size={14} /> Due Date:
-          </strong>{' '}
-          {task.dueDate}
-        </p>
-        <p>
-          <strong>Description:</strong>
-          <br />
-          {task.description || 'No description provided.'}
-        </p>
-        <p>
-          <strong>Notes:</strong>
-          <br />
-          {task.notes || 'No notes provided.'}
-        </p>
+        <div className="details-field">
+          <strong>Description</strong>
+          <p>{task.description || 'No description provided.'}</p>
+        </div>
+        <div className="details-field">
+          <strong>Notes</strong>
+          <p>{task.notes || 'No notes provided.'}</p>
+        </div>
 
         <div className="task-actions">
-          <button type="button" onClick={handleToggleStatus} className="btn-basic">
+          <button type="button" onClick={handleToggleStatus} className="btn-primary">
             {isCompleted ? 'Mark as Pending' : 'Mark as Completed'}
           </button>
           <button
@@ -98,7 +115,7 @@ function TaskDetails() {
             onClick={() => setIsEditing((prev) => !prev)}
             className="btn-basic"
           >
-            <Edit size={14} /> {isEditing ? 'Cancel Edit' : 'Edit Task'}
+            <Edit3 size={14} /> {isEditing ? 'Cancel Edit' : 'Edit Task'}
           </button>
           <button type="button" onClick={handleDelete} className="btn-basic btn-danger">
             <Trash2 size={14} /> Delete Task
@@ -107,7 +124,7 @@ function TaskDetails() {
       </div>
 
       {isEditing && (
-        <div className="edit-section">
+        <div className="edit-section panel-enter">
           <h2>Edit Task</h2>
           <TaskForm
             initialValues={task}
