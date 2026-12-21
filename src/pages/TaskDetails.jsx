@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Calendar, CheckCircle2, Clock, Edit, Tag, Trash2 } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Edit, Flag, Tag, Trash2 } from 'lucide-react';
 import TaskForm from '../components/TaskForm';
 import { useTasks } from '../context/TaskContext';
 
@@ -25,6 +25,7 @@ function TaskDetails() {
   }
 
   const isCompleted = task.status === 'completed';
+  const priority = task.priority || 'Medium';
 
   const handleToggleStatus = () => {
     toggleTask(task.id);
@@ -46,10 +47,16 @@ function TaskDetails() {
 
       <div className="details-header">
         <h1>{task.title}</h1>
-        <span className={`status-badge ${isCompleted ? 'status-completed' : 'status-pending'}`}>
-          {isCompleted ? <CheckCircle2 size={14} /> : <Clock size={14} />}
-          {task.status}
-        </span>
+        <div className="task-badges">
+          <span className={`priority-badge priority-${priority.toLowerCase()}`}>
+            <Flag size={12} />
+            {priority}
+          </span>
+          <span className={`status-badge ${isCompleted ? 'status-completed' : 'status-pending'}`}>
+            {isCompleted ? <CheckCircle2 size={14} /> : <Clock size={14} />}
+            {task.status}
+          </span>
+        </div>
       </div>
 
       <div className="details-box">
@@ -58,6 +65,12 @@ function TaskDetails() {
             <Tag size={14} /> Category:
           </strong>{' '}
           {task.category}
+        </p>
+        <p>
+          <strong>
+            <Flag size={14} /> Priority:
+          </strong>{' '}
+          {priority}
         </p>
         <p>
           <strong>

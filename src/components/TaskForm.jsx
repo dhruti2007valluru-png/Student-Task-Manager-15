@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TASK_CATEGORIES } from '../data/sampleTasks';
+import { TASK_CATEGORIES, TASK_PRIORITIES } from '../data/sampleTasks';
 import { useTasks } from '../context/TaskContext';
 
 function validateForm({ title, description, dueDate, notes }) {
@@ -43,6 +43,7 @@ function TaskForm({ initialValues, submitLabel = 'Save Task', onSave }) {
   const [description, setDescription] = useState(initialValues?.description || '');
   const [dueDate, setDueDate] = useState(initialValues?.dueDate || '');
   const [category, setCategory] = useState(initialValues?.category || TASK_CATEGORIES[0]);
+  const [priority, setPriority] = useState(initialValues?.priority || 'Medium');
   const [notes, setNotes] = useState(initialValues?.notes || '');
   const [errors, setErrors] = useState({});
   const [feedback, setFeedback] = useState('');
@@ -52,6 +53,7 @@ function TaskForm({ initialValues, submitLabel = 'Save Task', onSave }) {
     setDescription(initialValues?.description || '');
     setDueDate(initialValues?.dueDate || '');
     setCategory(initialValues?.category || TASK_CATEGORIES[0]);
+    setPriority(initialValues?.priority || 'Medium');
     setNotes(initialValues?.notes || '');
     setErrors({});
     setFeedback('');
@@ -69,7 +71,7 @@ function TaskForm({ initialValues, submitLabel = 'Save Task', onSave }) {
 
     setErrors({});
 
-    const payload = { title, description, dueDate, category, notes };
+    const payload = { title, description, dueDate, category, priority, notes };
 
     if (isEditing) {
       const updatedTask = editTask(initialValues.id, payload);
@@ -156,6 +158,21 @@ function TaskForm({ initialValues, submitLabel = 'Save Task', onSave }) {
           {TASK_CATEGORIES.map((cat) => (
             <option key={cat} value={cat}>
               {cat}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="task-priority">Priority</label>
+        <select
+          id="task-priority"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+        >
+          {TASK_PRIORITIES.map((level) => (
+            <option key={level} value={level}>
+              {level}
             </option>
           ))}
         </select>

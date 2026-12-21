@@ -252,7 +252,15 @@ a {
   text-decoration: underline;
 }
 
-.status-badge {
+.task-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-badge,
+.priority-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -262,6 +270,24 @@ a {
   border-radius: 999px;
   border: 1px solid transparent;
   text-transform: capitalize;
+}
+
+.priority-high {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.priority-medium {
+  background-color: #e0f2fe;
+  color: #075985;
+  border-color: #bae6fd;
+}
+
+.priority-low {
+  background-color: #f3f4f6;
+  color: #374151;
+  border-color: #d1d5db;
 }
 
 .status-completed {

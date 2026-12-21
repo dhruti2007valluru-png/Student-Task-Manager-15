@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Calendar, CheckCircle2, Clock, Tag, Trash2 } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Flag, Tag, Trash2 } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
 
 function TaskCard({ task }) {
   const { toggleTask, removeTask } = useTasks();
   const isCompleted = task.status === 'completed';
+  const priority = task.priority || 'Medium';
 
   const handleToggleStatus = () => {
     toggleTask(task.id);
@@ -23,10 +24,16 @@ function TaskCard({ task }) {
         <h3 className="task-title">
           <Link to={`/tasks/${task.id}`}>{task.title}</Link>
         </h3>
-        <span className={`status-badge ${isCompleted ? 'status-completed' : 'status-pending'}`}>
-          {isCompleted ? <CheckCircle2 size={14} /> : <Clock size={14} />}
-          {task.status}
-        </span>
+        <div className="task-badges">
+          <span className={`priority-badge priority-${priority.toLowerCase()}`}>
+            <Flag size={12} />
+            {priority}
+          </span>
+          <span className={`status-badge ${isCompleted ? 'status-completed' : 'status-pending'}`}>
+            {isCompleted ? <CheckCircle2 size={14} /> : <Clock size={14} />}
+            {task.status}
+          </span>
+        </div>
       </div>
 
       <p className="task-description">{task.description}</p>

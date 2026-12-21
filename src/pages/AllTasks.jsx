@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import TaskList from '../components/TaskList';
-import { TASK_CATEGORIES } from '../data/sampleTasks';
+import { TASK_CATEGORIES, TASK_PRIORITIES } from '../data/sampleTasks';
 import { useTasks } from '../context/TaskContext';
 
 function AllTasks() {
   const { tasks } = useTasks();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedPriority, setSelectedPriority] = useState('All');
 
   const displayedTasks = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -15,8 +16,10 @@ function AllTasks() {
     return tasks.filter((task) => {
       const matchesCategory =
         selectedCategory === 'All' || task.category === selectedCategory;
+      const matchesPriority =
+        selectedPriority === 'All' || (task.priority || 'Medium') === selectedPriority;
 
-      if (!matchesCategory) return false;
+      if (!matchesCategory || !matchesPriority) return false;
       if (!normalizedQuery) return true;
 
       const titleMatch = task.title.toLowerCase().includes(normalizedQuery);
@@ -26,13 +29,15 @@ function AllTasks() {
 
       return titleMatch || descriptionMatch;
     });
-  }, [tasks, searchQuery, selectedCategory]);
+  }, [tasks, searchQuery, selectedCategory, selectedPriority]);
 
-  const hasActiveFilters = searchQuery.trim() !== '' || selectedCategory !== 'All';
+  const hasActiveFilters =
+    searchQuery.trim() !== '' || selectedCategory !== 'All' || selectedPriority !== 'All';
 
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
+    setSelectedPriority('All');
   };
 
   return (
@@ -70,6 +75,22 @@ function AllTasks() {
           </select>
         </div>
 
+        <div className="filter-control">
+          <label htmlFor="priority-filter">Priority</label>
+          <select
+            id="priority-filter"
+            value={selectedPriority}
+            onChange={(e) => setSelectedPriority(e.target.value)}
+          >
+            <option value="All">All Priorities</option>
+            {TASK_PRIORITIES.map((level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {hasActiveFilters && (
           <div className="filter-control filter-reset">
             <button type="button" onClick={handleClearFilters} className="btn-basic">
@@ -83,7 +104,7 @@ function AllTasks() {
         tasks={displayedTasks}
         emptyMessage={
           hasActiveFilters
-            ? 'No tasks match your current search or category filter.'
+            ? 'No tasks match your current search or filter criteria.'
             : 'No tasks have been created yet.'
         }
         emptyActionLabel="Add New Task"

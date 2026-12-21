@@ -2,6 +2,13 @@ import { sampleTasks } from '../data/sampleTasks';
 
 const STORAGE_KEY = 'student_task_manager_tasks';
 
+function normalizeTask(task) {
+  return {
+    ...task,
+    priority: task.priority || 'Medium',
+  };
+}
+
 /**
  * Retrieve all tasks from LocalStorage.
  * Seeds LocalStorage with sampleTasks on first load or if stored data is invalid.
@@ -17,7 +24,7 @@ export function getTasks() {
   try {
     const parsed = JSON.parse(stored);
     if (Array.isArray(parsed)) {
-      return parsed;
+      return parsed.map(normalizeTask);
     }
   } catch (error) {
     console.error('Failed to parse tasks from localStorage:', error);
@@ -52,6 +59,7 @@ export function createTask(taskInput) {
     title: taskInput.title.trim(),
     description: taskInput.description?.trim() || '',
     category: taskInput.category || 'Assignment',
+    priority: taskInput.priority || 'Medium',
     dueDate: taskInput.dueDate,
     status: 'pending',
     notes: taskInput.notes?.trim() || '',
